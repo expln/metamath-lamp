@@ -1,0 +1,11 @@
+const fs=require('fs');
+const ld=(n,T)=>{const b=fs.readFileSync('snap_'+n+'.bin'); return new T(b.buffer,b.byteOffset,b.byteLength/T.BYTES_PER_ELEMENT)};
+const S=JSON.parse(fs.readFileSync('snap_strings.json'));
+const G={size:ld('size',Float64Array),typ:ld('typ',Int32Array),cls:ld('cls',Int32Array),desc:ld('desc',Int32Array),eStart:ld('eStart',Int32Array),eTo:ld('eTo',Int32Array),eName:ld('eName',Int32Array),two:S.two,one:S.one};
+G.N=G.size.length;
+G.label=i=>{const t=G.typ[i]>=0?G.two[G.typ[i]]:'?'; const c=G.cls[i]>=0?G.one[G.cls[i]]:''; return t+(c?'('+c+')':'')};
+G.ename=k=>G.eName[k]>=0?G.two[G.eName[k]]:'';
+G.bfs=()=>{ const par=new Int32Array(G.N).fill(-1), pe=new Int32Array(G.N).fill(-1); const q=new Int32Array(G.N); let h=0,t=0; q[t++]=0; par[0]=0;
+  while(h<t){const u=q[h++]; for(let k=G.eStart[u];k<G.eStart[u+1];k++){const v=G.eTo[k]; if(v>=0&&par[v]<0){par[v]=u;pe[v]=k;q[t++]=v}}} G.par=par;G.pe=pe; return t;};
+G.path=i=>{const r=[]; while(i!==0&&G.par[i]>=0){ r.push(`${G.label(i)} <-[${G.ename(G.pe[i])}]-`); i=G.par[i]} r.push('ROOT'); return r.reverse().join('\n   ');};
+module.exports=G;

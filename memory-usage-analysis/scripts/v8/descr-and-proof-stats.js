@@ -1,0 +1,15 @@
+const R=require('path').join(__dirname,'../../../src/metamath/');
+const fs=require('fs');
+const P=require(R+'mm-utils/MM_parser.res.js'); const C=require(R+'mm-utils/MM_context.res.js');
+const H=require(require('path').join(__dirname,'../../../node_modules/@rescript/runtime/lib/js/Belt_HashMapString.js'));
+const g=()=>{global.gc();global.gc();return process.memoryUsage().heapUsed/1e6|0};
+const text=fs.readFileSync((process.env.SET_MM||'set.mm'),'utf8');
+let ast=structuredClone(P.parseMmFile(text)[0]);
+let ctx=C.loadContext(ast); ast=null;
+let frames=[]; H.forEach(ctx.contents.frames,(k,v)=>frames.push(v));
+let d=0,dn=0,two=0, uniq=new Set();
+frames.forEach(f=>{if(f.descr){d+=f.descr.length;uniq.add(f.descr)} if(f.descrNorm){dn+=f.descrNorm.length; if(/[^\x00-\xff]/.test(f.descrNorm))two++}});
+console.log({d,dn,two,uniqDescr:uniq.size, uniqChars:[...uniq].reduce((a,s)=>a+s.length,0)});
+let pl=0,pb=0; frames.forEach(f=>{if(f.proof){const p=f.proof; pl+=p.labels.length; if(p.compressedProofBlock)pb+=p.compressedProofBlock.length}});
+console.log({proofLabels:pl,proofBlockChars:pb});
+console.log('addInfoComments',ctx.contents.addInfoComments.length);

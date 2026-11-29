@@ -1,0 +1,11 @@
+const R=require('path').join(__dirname,'../../../src/metamath/');
+const fs=require('fs'); const v8=require('v8');
+const P=require(R+'mm-utils/MM_parser.res.js'); const C=require(R+'mm-utils/MM_context.res.js');
+const g=()=>{global.gc();global.gc();return process.memoryUsage().heapUsed/1e6|0};
+const keep={};
+console.log('start',g());
+keep.text=fs.readFileSync((process.env.SET_MM||'set.mm'),'utf8'); console.log('text',g());
+let [ast,labels]=P.parseMmFile(keep.text,undefined,undefined,undefined); keep.ast=ast; console.log('ast (sliced strings)',g());
+keep.astClone=structuredClone(ast); console.log('ast clone (+)',g());
+keep.ctx=C.loadContext(keep.astClone); console.log('ctx from clone (+)',g());
+keep.ctxClone=structuredClone(keep.ctx); console.log('ctx clone (+)',g());
